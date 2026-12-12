@@ -1,0 +1,12 @@
+target/
+node_modules/
+dist/
+www/
+.angular/
+data/
+*.log
+.idea/
+.vscode/
+.env
+.DS_Store
+frontend/.ionic/

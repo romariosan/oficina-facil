@@ -1,0 +1,64 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Seja Pro</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="fechar()">Fechar</ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <ng-container *ngIf="passo === 'planos'">
+    <ion-segment [(ngModel)]="ciclo">
+      <ion-segment-button value="MENSAL">Mensal</ion-segment-button>
+      <ion-segment-button value="ANUAL">Anual (2 meses grátis)</ion-segment-button>
+    </ion-segment>
+
+    <ion-card [class.destaque]="plano === 'PRO'" (click)="plano = 'PRO'">
+      <ion-card-header>
+        <ion-badge color="warning">Mais escolhido</ion-badge>
+        <ion-card-title>Plano Pro</ion-card-title>
+        <ion-card-subtitle>{{ preco('PRO') | currency:'BRL' }}{{ ciclo === 'MENSAL' ? '/mês' : '/ano' }}</ion-card-subtitle>
+      </ion-card-header>
+      <ion-card-content>
+        <p>OS e fotos ilimitadas</p>
+        <p>Logomarca no PDF</p>
+        <p>Retornos preventivos no WhatsApp</p>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card [class.destaque]="plano === 'EQUIPE'" (click)="plano = 'EQUIPE'">
+      <ion-card-header>
+        <ion-card-title>Plano Equipe</ion-card-title>
+        <ion-card-subtitle>{{ preco('EQUIPE') | currency:'BRL' }}{{ ciclo === 'MENSAL' ? '/mês' : '/ano' }}</ion-card-subtitle>
+      </ion-card-header>
+      <ion-card-content>
+        <p>Tudo do Pro</p>
+        <p>Até 5 usuários na mesma oficina</p>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-button expand="block" class="cta-thumb" [disabled]="ocupado" (click)="cartao()">
+      Assinar com cartão (automático)
+    </ion-button>
+    <ion-button expand="block" class="cta-thumb" fill="outline" [disabled]="ocupado" (click)="pix()">
+      Assinar com Pix (liberação na hora)
+    </ion-button>
+  </ng-container>
+
+  <div *ngIf="passo === 'pix'" class="ion-text-center">
+    <h2>Pague com Pix</h2>
+    <img *ngIf="qr" class="qr" [src]="'data:image/png;base64,' + qr" alt="QR Code Pix" />
+    <ion-button expand="block" class="cta-thumb" (click)="copiar()">Copiar código Pix</ion-button>
+    <p>Assim que o pagamento cair, o plano libera sozinho.</p>
+    <ion-button *ngIf="simulacao" expand="block" fill="clear" [disabled]="ocupado" (click)="simular()">
+      Já paguei (simular neste ambiente)
+    </ion-button>
+  </div>
+
+  <div *ngIf="passo === 'sucesso'" class="sucesso ion-text-center">
+    <div class="check">✓</div>
+    <h2>Pagamento confirmado</h2>
+    <p>Seu plano já está liberado.</p>
+  </div>
+</ion-content>

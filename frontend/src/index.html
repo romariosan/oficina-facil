@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="utf-8" />
+  <title>Oficina Fácil</title>
+
+  <base href="/" />
+
+  <meta name="color-scheme" content="light" />
+  <meta name="theme-color" content="#1C1917" />
+  <meta name="viewport" content="viewport-fit=cover, width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="format-detection" content="telephone=no" />
+  <meta name="msapplication-tap-highlight" content="no" />
+
+  <link rel="icon" type="image/png" href="assets/icon/favicon.png" />
+  <link rel="apple-touch-icon" href="assets/icon/favicon.png" />
+
+  <!-- add to homescreen for ios -->
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  <style>
+    #boot-splash {
+      position: fixed;
+      inset: 0;
+      z-index: 100000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      background: #1c1917;
+      color: #fff;
+      font-family: "Segoe UI", system-ui, sans-serif;
+    }
+
+    #boot-splash img {
+      width: 280px;
+      height: 280px;
+    }
+
+    #boot-splash p {
+      margin: 0;
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+    }
+
+    #boot-splash.saindo {
+      opacity: 0;
+      transition: opacity 280ms ease;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="boot-splash" aria-hidden="true">
+    <img src="assets/icon/favicon.png" alt="" width="280" height="280" />
+    <p>Oficina Fácil</p>
+  </div>
+  <app-root></app-root>
+</body>
+
+</html>

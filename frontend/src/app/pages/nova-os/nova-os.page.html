@@ -1,0 +1,143 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start"><ion-back-button defaultHref="/tabs/inicio" text=""></ion-back-button></ion-buttons>
+    <ion-title>Nova OS</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <form class="tela" [formGroup]="form">
+    <h2 class="secao-titulo">Veículo</h2>
+    <ion-item lines="none" [class.ion-invalid]="erro('placa')">
+      <ion-input
+        label="Placa"
+        labelPlacement="stacked"
+        formControlName="placa"
+        (ionInput)="mascaraPlaca($event)"
+        autocapitalize="characters"
+        maxlength="8"
+        placeholder="ABC-1D23"
+      ></ion-input>
+    </ion-item>
+    <p class="erro-campo" *ngIf="erro('placa')">Placa: ABC-1234 ou ABC-1D23.</p>
+    <p *ngIf="historicoQtd" class="selo">Já atendemos · {{ historicoQtd }} OS</p>
+    <ion-item lines="none" [class.ion-invalid]="erro('modelo')">
+      <ion-input label="Modelo" labelPlacement="stacked" formControlName="modelo" maxlength="120"></ion-input>
+    </ion-item>
+    <p class="erro-campo" *ngIf="erro('modelo')">Modelo: até 120 letras ou números.</p>
+    <ion-item lines="none" [class.ion-invalid]="erro('kmAtual')">
+      <ion-input
+        label="Km"
+        labelPlacement="stacked"
+        type="number"
+        inputmode="numeric"
+        formControlName="kmAtual"
+        min="0"
+        max="9999999"
+        (ionInput)="mascaraKm($event)"
+      ></ion-input>
+    </ion-item>
+    <p class="erro-campo" *ngIf="erro('kmAtual')">Km: número inteiro, de 0 a 9.999.999.</p>
+
+    <h2 class="secao-titulo">Cliente</h2>
+    <ion-item lines="none" [class.ion-invalid]="erro('clienteNome')">
+      <ion-input label="Nome" labelPlacement="stacked" formControlName="clienteNome" maxlength="160" autocapitalize="words"></ion-input>
+    </ion-item>
+    <p class="erro-campo" *ngIf="erro('clienteNome')">Nome: 2 a 160 letras ou números.</p>
+    <ion-item lines="none" [class.ion-invalid]="erro('clienteWhatsapp')">
+      <ion-input
+        label="WhatsApp"
+        labelPlacement="stacked"
+        type="tel"
+        inputmode="numeric"
+        maxlength="16"
+        formControlName="clienteWhatsapp"
+        (ionInput)="mascaraFone($event)"
+        placeholder="(62) 99999-9999"
+      ></ion-input>
+    </ion-item>
+    <p class="erro-campo" *ngIf="erro('clienteWhatsapp')">Celular com DDD, 11 números.</p>
+    <ion-item lines="none" [class.ion-invalid]="erro('descricaoProblema')">
+      <ion-textarea
+        label="O que o carro está fazendo"
+        labelPlacement="stacked"
+        [autoGrow]="true"
+        maxlength="2000"
+        formControlName="descricaoProblema"
+      ></ion-textarea>
+    </ion-item>
+    <p class="erro-campo" *ngIf="erro('descricaoProblema')">Problema: até 2000 caracteres.</p>
+
+    <ion-button expand="block" fill="outline" color="dark" (click)="foto()">
+      Foto do problema{{ fotosPendentes.length ? ' · ' + fotosPendentes.length : '' }}
+    </ion-button>
+    <div class="fotos-preview" *ngIf="fotosPendentes.length">
+      <span *ngFor="let f of fotosPendentes; let i = index">{{ i + 1 }} foto pronta</span>
+    </div>
+
+    <h2 class="secao-titulo">Serviço</h2>
+    <div class="chips">
+      <button type="button" *ngFor="let s of servicosRapidos" (click)="chipServico(s)">{{ s }}</button>
+    </div>
+
+    <div formArrayName="itens">
+      <div *ngFor="let item of itens.controls; let i = index" [formGroupName]="i">
+        <ion-item lines="none" [class.ion-invalid]="erroItem(i, 'descricao')">
+          <ion-input label="Descrição" labelPlacement="stacked" formControlName="descricao" maxlength="255"></ion-input>
+        </ion-item>
+        <p class="erro-campo" *ngIf="erroItem(i, 'descricao')">Descrição: 2 a 255 caracteres.</p>
+        <div class="item-grid">
+          <ion-item lines="none" [class.ion-invalid]="erroItem(i, 'quantidade')">
+            <ion-input
+              label="Qtd"
+              labelPlacement="stacked"
+              type="number"
+              inputmode="decimal"
+              formControlName="quantidade"
+              min="0.01"
+              max="9999.99"
+              step="0.01"
+            ></ion-input>
+          </ion-item>
+          <ion-item lines="none" [class.ion-invalid]="erroItem(i, 'valorUnitario')">
+            <ion-input
+              label="Valor"
+              labelPlacement="stacked"
+              type="number"
+              inputmode="decimal"
+              formControlName="valorUnitario"
+              min="0.01"
+              max="999999.99"
+              step="0.01"
+            ></ion-input>
+          </ion-item>
+        </div>
+        <p class="erro-campo" *ngIf="erroItem(i, 'quantidade')">Quantidade: número maior que zero.</p>
+        <p class="erro-campo" *ngIf="erroItem(i, 'valorUnitario')">Valor: número maior que zero, até 999.999,99.</p>
+        <ion-button *ngIf="itens.length > 1" fill="clear" color="danger" (click)="removerItem(i)">Remover item</ion-button>
+      </div>
+    </div>
+    <ion-button fill="clear" (click)="adicionarItem()">+ Outro item</ion-button>
+
+    <h2 class="secao-titulo">Retorno</h2>
+    <div class="chips">
+      <button type="button" [class.ativo]="retornoMes === null" (click)="chipRetorno(null)">Sem retorno</button>
+      <button type="button" [class.ativo]="retornoMes === 3" (click)="chipRetorno(3)">3 meses</button>
+      <button type="button" [class.ativo]="retornoMes === 6" (click)="chipRetorno(6)">6 meses</button>
+      <button type="button" [class.ativo]="retornoMes === 12" (click)="chipRetorno(12)">1 ano</button>
+    </div>
+
+    <div class="metrica" style="margin-top: 14px">
+      <span>Total estimado</span>
+      <strong>{{ totalEstimado | currency:'BRL' }}</strong>
+    </div>
+  </form>
+</ion-content>
+
+<ion-footer class="ion-no-border">
+  <ion-toolbar class="ion-padding">
+    <ion-button expand="block" size="large" class="cta-thumb" [disabled]="salvando" (click)="salvar()">
+      {{ salvando ? 'Salvando…' : 'Salvar OS' }}
+    </ion-button>
+  </ion-toolbar>
+</ion-footer>

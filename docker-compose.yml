@@ -1,0 +1,47 @@
+name: oficina-facil
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: oficina-facil-postgres
+    environment:
+      POSTGRES_DB: oficinafacil
+      POSTGRES_USER: oficinafacil
+      POSTGRES_PASSWORD: oficinafacil
+    ports:
+      - "55440:5432"
+    volumes:
+      - oficina_facil_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U oficinafacil -d oficinafacil"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: oficina-facil-api
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DATABASE_URL: jdbc:postgresql://postgres:5432/oficinafacil
+      DATABASE_USER: oficinafacil
+      DATABASE_PASSWORD: oficinafacil
+      PORT: 8080
+      JWT_SECRET: change-me-in-production-use-32-chars-min!!
+      APP_UPLOAD_DIR: /data/uploads
+      CORS_ORIGINS: http://localhost:8100,capacitor://localhost,ionic://localhost
+      PIX_PROVIDER: mock
+      WEBHOOK_TOKEN: ${WEBHOOK_TOKEN:-dev-webhook-oficina-facil}
+    ports:
+      - "8080:8080"
+    volumes:
+      - oficina_facil_uploads:/data/uploads
+
+volumes:
+  oficina_facil_pg:
+  oficina_facil_uploads:

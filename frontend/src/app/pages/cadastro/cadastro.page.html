@@ -1,0 +1,109 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/login" text=""></ion-back-button>
+    </ion-buttons>
+    <ion-title>{{ etapa === 'codigo' ? 'Código do WhatsApp' : 'Criar conta' }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="tela">
+    <ng-container *ngIf="etapa === 'dados'">
+      <p class="secao-titulo">Sua oficina em 1 minuto</p>
+      <p class="texto-ajuda">
+        Sem e-mail e sem senha. Mandamos um código no WhatsApp antes de criar a conta.
+      </p>
+      <form [formGroup]="form">
+        <ion-item lines="none" [class.ion-invalid]="erro('nome')">
+          <ion-input
+            label="Nome da oficina"
+            labelPlacement="stacked"
+            formControlName="nome"
+            maxlength="160"
+            autocapitalize="words"
+          ></ion-input>
+        </ion-item>
+        <p class="erro-campo" *ngIf="erro('nome')">Nome: 2 a 160 letras ou números.</p>
+        <ion-item lines="none" [class.ion-invalid]="erro('telefoneWhatsapp')">
+          <ion-input
+            label="WhatsApp com DDD"
+            labelPlacement="stacked"
+            type="tel"
+            inputmode="numeric"
+            maxlength="16"
+            formControlName="telefoneWhatsapp"
+            (ionInput)="mascaraFone($event)"
+            placeholder="(62) 99999-9999"
+          ></ion-input>
+        </ion-item>
+        <p class="erro-campo" *ngIf="erro('telefoneWhatsapp')">Celular com DDD, 11 números. Ex.: (62) 99999-9999.</p>
+        <ion-item lines="none" [class.ion-invalid]="erro('cidade')">
+          <ion-input
+            label="Cidade"
+            labelPlacement="stacked"
+            formControlName="cidade"
+            maxlength="120"
+            autocapitalize="words"
+          ></ion-input>
+        </ion-item>
+        <p class="erro-campo" *ngIf="erro('cidade')">Cidade: só letras, 2 a 120 caracteres.</p>
+      </form>
+    </ng-container>
+
+    <ng-container *ngIf="etapa === 'codigo'">
+      <p class="secao-titulo">Confira o WhatsApp</p>
+      <p class="texto-ajuda">
+        Digite o código de 6 dígitos que chegou no {{ form.value.telefoneWhatsapp }}.
+      </p>
+      <div class="aviso-dev" *ngIf="codigoSimulado">
+        Ambiente local: use o código <strong>{{ codigoSimulado }}</strong>
+      </div>
+      <ion-item lines="none" [class.ion-invalid]="tentou && !codigoOk">
+        <ion-input
+          label="Código de 6 dígitos"
+          labelPlacement="stacked"
+          type="text"
+          inputmode="numeric"
+          autocomplete="one-time-code"
+          maxlength="6"
+          placeholder="000000"
+          [value]="codigo"
+          (ionInput)="mascaraCodigo($event)"
+        ></ion-input>
+      </ion-item>
+      <p class="erro-campo" *ngIf="tentou && !codigoOk">O código tem 6 números.</p>
+    </ng-container>
+  </div>
+</ion-content>
+
+<ion-footer class="ion-no-border">
+  <ion-toolbar class="ion-padding">
+    <ng-container *ngIf="etapa === 'dados'">
+      <ion-button
+        expand="block"
+        size="large"
+        class="botao-whatsapp cta-thumb"
+        [disabled]="salvando"
+        (click)="pedirCodigo()"
+      >
+        {{ salvando ? 'Enviando…' : 'Receber código no WhatsApp' }}
+      </ion-button>
+    </ng-container>
+    <ng-container *ngIf="etapa === 'codigo'">
+      <ion-button
+        expand="block"
+        size="large"
+        class="botao-whatsapp cta-thumb"
+        [disabled]="salvando"
+        (click)="confirmar()"
+      >
+        {{ salvando ? 'Criando…' : 'Confirmar e entrar' }}
+      </ion-button>
+      <ion-button expand="block" fill="clear" [disabled]="salvando || reenviarEm > 0" (click)="pedirCodigo()">
+        {{ reenviarEm > 0 ? 'Reenviar código em ' + reenviarEm + 's' : 'Reenviar código' }}
+      </ion-button>
+      <ion-button expand="block" fill="clear" size="small" (click)="voltarDados()">Trocar número</ion-button>
+    </ng-container>
+  </ion-toolbar>
+</ion-footer>

@@ -1,0 +1,106 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>{{ saudacao() }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div *ngIf="carregando" class="tela">
+    <ion-skeleton-text animated style="height: 88px; border-radius: 18px; margin-bottom: 12px"></ion-skeleton-text>
+    <ion-skeleton-text animated style="height: 72px; border-radius: 18px"></ion-skeleton-text>
+  </div>
+
+  <div *ngIf="!carregando && dashboard" class="tela">
+    <div class="faturamento">
+      <span>Recebido em {{ dashboard.mesAtual }}</span>
+      <strong>{{ dashboard.faturadoMes | currency:'BRL' }}</strong>
+      <p class="faturamento-dica" *ngIf="!dashboard.osPagasMes">
+        Marque a OS como paga para o valor entrar aqui.
+      </p>
+      <div class="faturamento-linha" *ngIf="dashboard.osPagasMes">
+        <span>{{ dashboard.osPagasMes === 1 ? '1 OS paga' : dashboard.osPagasMes + ' OS pagas' }}</span>
+        <span>Ticket {{ dashboard.ticketMedioMes | currency:'BRL':'symbol':'1.0-0' }}</span>
+      </div>
+    </div>
+
+    <div class="metrica-linha">
+      <div class="metrica">
+        <span>Em aberto</span>
+        <strong>{{ dashboard.osAbertas }}</strong>
+      </div>
+      <div class="metrica">
+        <span>Pronto para cobrar</span>
+        <strong>{{ dashboard.totalPendentePagamento | currency:'BRL':'symbol':'1.0-0' }}</strong>
+      </div>
+    </div>
+
+    <button
+      type="button"
+      class="banner-renova"
+      *ngIf="dashboard.diasParaVencerPlano != null && dashboard.diasParaVencerPlano <= 3"
+      (click)="sejaPro()"
+    >
+      Pix vence em {{ dashboard.diasParaVencerPlano }} dia(s). Renovar agora.
+    </button>
+
+    <button type="button" class="uso" *ngIf="dashboard.plano === 'GRATIS'" (click)="sejaPro()">
+      Plano Grátis: {{ dashboard.osMesAtual }} de {{ dashboard.limiteGratisMes }} OS neste mês — Seja Pro
+    </button>
+
+    <div class="busca">
+      <ion-icon name="search-outline" aria-hidden="true"></ion-icon>
+      <ion-input
+        type="search"
+        inputmode="search"
+        enterkeyhint="search"
+        placeholder="Placa, cliente ou nº da OS"
+        [value]="busca"
+        (ionInput)="aoBuscar($event)"
+        maxlength="40"
+      ></ion-input>
+      <button type="button" class="busca-limpar" *ngIf="filtrando" (click)="limparBusca()" aria-label="Limpar busca">
+        <ion-icon name="close-outline"></ion-icon>
+      </button>
+    </div>
+
+    <div class="chips" *ngIf="!filtrando">
+      <button type="button" [class.ativo]="fila === 'ABERTAS'" (click)="mudarFila('ABERTAS')">Abertas</button>
+      <button type="button" [class.ativo]="fila === 'COBRAR'" (click)="mudarFila('COBRAR')">A cobrar</button>
+      <button type="button" [class.ativo]="fila === 'PAGAS'" (click)="mudarFila('PAGAS')">Pagas</button>
+      <button type="button" [class.ativo]="fila === 'TODAS'" (click)="mudarFila('TODAS')">Todas</button>
+    </div>
+
+    <h2 class="secao-titulo">{{ tituloLista() }}</h2>
+
+    <button type="button" class="os-card" *ngFor="let os of visiveis" (click)="abrir(os.id)">
+      <div>
+        <h3>{{ fmtPlaca(os.placa) }}</h3>
+        <p>{{ nome(os.clienteNome) }} · #{{ os.numeroOs }}</p>
+        <span class="selo" [ngClass]="os.status">{{ rotulo(os.status) }}</span>
+      </div>
+      <span class="valor">{{ os.valorTotal | currency:'BRL' }}</span>
+    </button>
+
+    <div *ngIf="!visiveis.length && !filtrando && !buscando && !recentes.length" class="empty-state">
+      <h2>Nenhuma OS ainda</h2>
+      <p>A primeira ordem leva menos de um minuto.</p>
+      <ion-button class="cta-thumb" (click)="novaOs()">Abrir primeira OS</ion-button>
+    </div>
+
+    <div *ngIf="!visiveis.length && !filtrando && !buscando && recentes.length" class="empty-state">
+      <h2>{{ vazioFila() }}</h2>
+      <p>Troque o filtro ou abra uma nova OS.</p>
+    </div>
+
+    <div *ngIf="!visiveis.length && filtrando && !buscando" class="empty-state">
+      <h2>Não achamos essa OS</h2>
+      <p>Tente a placa, o nome do cliente ou o número da ordem.</p>
+    </div>
+  </div>
+</ion-content>
+
+<ion-footer class="ion-no-border">
+  <ion-toolbar class="ion-padding">
+    <ion-button expand="block" size="large" class="cta-thumb" (click)="novaOs()">+ Nova OS</ion-button>
+  </ion-toolbar>
+</ion-footer>

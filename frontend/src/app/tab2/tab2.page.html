@@ -1,0 +1,39 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Retornos</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div *ngIf="bloqueado" class="tela previsao-bloqueada">
+    <div class="cards-borrados">
+      <div class="os-card"><div><h3>ABC-1D23</h3><p>Revisão de 6 meses</p></div></div>
+      <div class="os-card"><div><h3>QWE-2B34</h3><p>Troca de óleo</p></div></div>
+    </div>
+    <div class="cadeado">
+      <h2>Lembre o cliente na hora</h2>
+      <p>Retornos preventivos no WhatsApp fazem parte do Plano Pro.</p>
+      <ion-button class="cta-thumb" (click)="upgrade()">Ver planos</ion-button>
+    </div>
+  </div>
+
+  <div *ngIf="!bloqueado && carregando" class="tela">
+    <ion-skeleton-text animated style="height: 72px; border-radius: 18px; margin-bottom: 10px" *ngFor="let s of [1, 2, 3]"></ion-skeleton-text>
+  </div>
+
+  <div *ngIf="!bloqueado && !carregando" class="tela">
+    <div class="retorno-card" *ngFor="let os of itens" (click)="abrir(os.id)">
+      <div>
+        <h3>{{ fmtPlaca(os.placa) }}</h3>
+        <p>{{ nome(os.clienteNome) }}</p>
+        <p>Retorno {{ os.dataRetornoPrevisto | date:'dd/MM' }}</p>
+      </div>
+      <ion-button class="botao-whatsapp" [disabled]="enviandoId === os.id" (click)="$event.stopPropagation(); whatsapp(os)">Avisar</ion-button>
+    </div>
+
+    <div *ngIf="!itens.length" class="empty-state">
+      <h2>Nada vencendo</h2>
+      <p>Quando uma revisão chegar na data, ela aparece aqui.</p>
+    </div>
+  </div>
+</ion-content>

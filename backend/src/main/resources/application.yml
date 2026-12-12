@@ -1,0 +1,58 @@
+server:
+  port: ${PORT:8095}
+  forward-headers-strategy: framework
+
+spring:
+  application:
+    name: oficina-facil
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:55440}/oficinafacil}
+    username: ${DB_USER:${DATABASE_USER:oficinafacil}}
+    password: ${DB_PASSWORD:${DATABASE_PASSWORD:oficinafacil}}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate.jdbc.time_zone: America/Sao_Paulo
+  flyway:
+    enabled: true
+  jackson:
+    time-zone: America/Sao_Paulo
+    serialization:
+      write-dates-as-timestamps: false
+  servlet:
+    multipart:
+      max-file-size: 8MB
+      max-request-size: 12MB
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:oficina-facil-dev-secret-key-32bytes-minimo-local}
+    expiration-hours: ${JWT_EXPIRATION_HOURS:168}
+  cors:
+    origins: ${CORS_ORIGINS:http://localhost:8100,capacitor://localhost,ionic://localhost}
+  upload:
+    dir: ${APP_UPLOAD_DIR:./data/uploads}
+
+whatsapp:
+  provider: ${WHATSAPP_PROVIDER:mock}
+  expor-codigo-dev: ${WHATSAPP_EXPOR_CODIGO:true}
+  evolution:
+    base-url: ${WHATSAPP_BOT_URL:}
+    instance: ${WHATSAPP_INSTANCE:oficina-facil}
+    api-key: ${WHATSAPP_API_KEY:}
+
+pagamento:
+  pix:
+    provider: ${PIX_PROVIDER:mock}
+  webhook:
+    token: ${WEBHOOK_TOKEN:dev-webhook-oficina-facil}
+  asaas:
+    api-key: ${ASAAS_API_KEY:}
+    base-url: ${ASAAS_BASE_URL:https://sandbox.asaas.com/api}
+  mercadopago:
+    access-token: ${MP_ACCESS_TOKEN:}
+  google-play:
+    package-name: ${GOOGLE_PLAY_PACKAGE:br.com.oficinafacil}
+    access-token: ${GOOGLE_PLAY_ACCESS_TOKEN:}

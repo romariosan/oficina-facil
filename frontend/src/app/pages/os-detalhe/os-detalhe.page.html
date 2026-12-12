@@ -1,0 +1,137 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start"><ion-back-button defaultHref="/tabs/inicio" text=""></ion-back-button></ion-buttons>
+    <ion-title *ngIf="os">OS #{{ os.numeroOs }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div *ngIf="carregando" class="tela">
+    <ion-skeleton-text animated style="height: 140px; border-radius: 22px"></ion-skeleton-text>
+  </div>
+
+  <div class="tela" *ngIf="!carregando && os">
+    <div class="hero-placa">
+      <span class="selo" [ngClass]="os.status">{{ rotulo(os.status) }}</span>
+      <strong>{{ fmtPlaca(os.placa) }}</strong>
+      <p style="margin: 4px 0 0; color: #d6d3d1">{{ modelo() }}</p>
+      <div class="hero-total">{{ os.valorTotal | currency:'BRL' }}</div>
+    </div>
+
+    <button
+      *ngIf="proximoStatus() && proximoStatus() !== 'PAGO'"
+      type="button"
+      class="cta-avancar"
+      [disabled]="salvando"
+      (click)="avancar()"
+    >
+      Avançar para {{ rotulo(proximoStatus()!) }}
+    </button>
+    <button
+      *ngIf="os.status !== 'PAGO'"
+      type="button"
+      class="corrigir"
+      [disabled]="salvando"
+      (click)="corrigirStatus()"
+    >
+      Corrigir status
+    </button>
+
+    <div class="metrica cliente-card">
+      <span>Cliente</span>
+      <strong style="font-size: 20px">{{ nomeCliente() }}</strong>
+      <p style="margin: 4px 0 10px">{{ fone(os.clienteWhatsapp) }}</p>
+      <div class="cliente-acoes">
+        <ion-button expand="block" fill="outline" color="dark" (click)="ligar()">Ligar</ion-button>
+        <ion-button expand="block" class="botao-whatsapp" (click)="whatsappCliente()">WhatsApp</ion-button>
+      </div>
+    </div>
+
+    <div class="metrica" *ngIf="os.descricaoProblema" style="margin-bottom: 10px">
+      <span>O que o carro está fazendo</span>
+      <p style="margin: 6px 0 0; font-size: 16px; color: var(--of-ink)">{{ os.descricaoProblema }}</p>
+    </div>
+
+    <h2 class="secao-titulo">Fotos</h2>
+    <div class="fotos" *ngIf="os.fotos?.length">
+      <img *ngFor="let f of os.fotos" [src]="urlFoto(f.urlImagem)" alt="Foto da OS" />
+    </div>
+    <ion-button
+      *ngIf="!pago"
+      expand="block"
+      fill="outline"
+      color="dark"
+      class="cta-thumb"
+      [disabled]="salvando"
+      (click)="adicionarFoto()"
+    >
+      Adicionar foto
+    </ion-button>
+
+    <h2 class="secao-titulo">Peças e serviços</h2>
+    <div *ngIf="pago" class="itens-pago">
+      <div *ngFor="let item of os.itens" class="item-linha">
+        <span>{{ item.quantidade }}× {{ item.descricao }}</span>
+        <strong>{{ (item.subtotal ?? item.quantidade * item.valorUnitario) | currency:'BRL' }}</strong>
+      </div>
+    </div>
+    <ng-container *ngIf="!pago">
+      <div *ngFor="let item of rascunho; let i = index" class="item-edit">
+        <ion-item lines="none">
+          <ion-input
+            label="Descrição"
+            labelPlacement="stacked"
+            [(ngModel)]="item.descricao"
+            maxlength="255"
+            (ionBlur)="salvarItens()"
+          ></ion-input>
+        </ion-item>
+        <div class="item-grid">
+          <ion-item lines="none">
+            <ion-input
+              label="Qtd"
+              labelPlacement="stacked"
+              type="number"
+              inputmode="decimal"
+              [(ngModel)]="item.quantidade"
+              (ionBlur)="salvarItens()"
+            ></ion-input>
+          </ion-item>
+          <ion-item lines="none">
+            <ion-input
+              label="Valor"
+              labelPlacement="stacked"
+              type="number"
+              inputmode="decimal"
+              [(ngModel)]="item.valorUnitario"
+              (ionBlur)="salvarItens()"
+            ></ion-input>
+          </ion-item>
+        </div>
+        <button type="button" class="remover" *ngIf="rascunho.length > 1" (click)="removerItem(i)">
+          Remover item
+        </button>
+      </div>
+      <ion-button fill="clear" (click)="adicionarItem()">+ Outro item</ion-button>
+    </ng-container>
+  </div>
+</ion-content>
+
+<ion-footer class="ion-no-border" *ngIf="os">
+  <ion-toolbar class="ion-padding">
+    <ion-button
+      *ngIf="os.status === 'CONCLUIDO'"
+      expand="block"
+      color="success"
+      class="cta-pago"
+      [disabled]="salvando"
+      (click)="marcarPago()"
+    >
+      Marcar como pago
+    </ion-button>
+    <div class="rodape-share">
+      <ion-button expand="block" fill="outline" color="dark" (click)="pdfOrcamento()">PDF</ion-button>
+      <ion-button expand="block" class="botao-whatsapp cta-thumb" (click)="whatsappOrcamento()">WhatsApp</ion-button>
+    </div>
+  </ion-toolbar>
+</ion-footer>

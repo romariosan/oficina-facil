@@ -1,0 +1,10 @@
+app:
+  seed: false
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: validate
+
+whatsapp:
+  provider: ${WHATSAPP_PROVIDER:evolution}
+  expor-codigo-dev: false

@@ -1,0 +1,32 @@
+.destaque {
+  outline: 2px solid var(--ion-color-primary);
+}
+
+.qr {
+  width: min(240px, 70vw);
+  height: auto;
+  margin: 12px auto;
+  background: #fff;
+}
+
+.cta-thumb {
+  min-height: 48px;
+  margin-top: 8px;
+}
+
+.sucesso .check {
+  width: 88px;
+  height: 88px;
+  margin: 24px auto 8px;
+  border-radius: 50%;
+  background: #166534;
+  color: #fff;
+  font-size: 48px;
+  line-height: 88px;
+  animation: pop 0.45s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+
+@keyframes pop {
+  from { transform: scale(0.2); }
+  to { transform: scale(1); }
+}

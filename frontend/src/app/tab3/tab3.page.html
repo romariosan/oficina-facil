@@ -1,0 +1,91 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Conta</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content *ngIf="oficina() as o">
+  <div class="tela">
+    <div class="hero-placa">
+      <span class="selo" [ngClass]="o.plano">{{ o.plano }}</span>
+      <strong style="letter-spacing: -0.03em; font-size: 28px">{{ o.nome }}</strong>
+      <p style="margin: 6px 0 0; color: #d6d3d1">{{ o.cidade || 'Cidade não informada' }}</p>
+    </div>
+
+    <div class="metrica">
+      <span>WhatsApp da oficina</span>
+      <strong style="font-size: 18px">{{ whatsappOficina() }}</strong>
+    </div>
+
+    <p class="secao-titulo">Logo no PDF</p>
+    <p class="ajuda-conta">
+      A marca da oficina aparece no topo do orçamento. Recurso do Plano Pro.
+    </p>
+    <div class="logo-box" *ngIf="urlLogo()">
+      <img [src]="urlLogo()" alt="Logo da oficina" />
+    </div>
+    <ion-button
+      expand="block"
+      fill="outline"
+      color="dark"
+      class="cta-thumb"
+      [disabled]="salvandoLogo"
+      (click)="escolherLogo()"
+    >
+      {{ textoLogo() }}
+    </ion-button>
+    <input #arquivoLogo type="file" accept="image/*" hidden (change)="arquivoSelecionado($event)" />
+
+    <p class="secao-titulo">Chave Pix do orçamento</p>
+    <p style="margin: -4px 0 10px; color: var(--of-muted); font-size: 14px">
+      Opcional. Se preencher, o PDF do orçamento já sai com o Pix para o cliente pagar.
+    </p>
+    <ion-item lines="none" [class.ion-invalid]="tentouPix && !pixOk()">
+      <ion-input
+        label="Chave Pix"
+        labelPlacement="stacked"
+        [(ngModel)]="chavePix"
+        maxlength="77"
+        placeholder="CPF, e-mail, telefone ou aleatória"
+      ></ion-input>
+    </ion-item>
+    <p class="erro-campo" *ngIf="tentouPix && !pixOk()">Chave Pix: CPF, CNPJ, e-mail, celular ou chave aleatória, até 77 caracteres.</p>
+    <ion-button expand="block" fill="outline" color="dark" class="cta-thumb" [disabled]="salvandoPix" (click)="salvarPix()">
+      {{ salvandoPix ? 'Salvando…' : 'Salvar chave Pix' }}
+    </ion-button>
+
+    <ion-button *ngIf="o.plano !== 'EQUIPE'" expand="block" class="cta-thumb" style="margin-top: 16px" (click)="sejaPro()">
+      {{ o.plano === 'GRATIS' ? 'Seja Pro' : 'Ver planos' }}
+    </ion-button>
+
+    <section *ngIf="o.plano === 'EQUIPE'" style="margin-top: 18px">
+      <h2 class="secao-titulo">Equipe</h2>
+      <div class="os-card" *ngFor="let membro of equipe">
+        <div>
+          <h3 style="letter-spacing: 0; font-size: 16px">{{ membro.nome }}</h3>
+          <p>{{ membro.email }}</p>
+        </div>
+        <ion-button fill="clear" (click)="remover(membro.id)">Remover</ion-button>
+      </div>
+      <ion-item lines="none" [class.ion-invalid]="tentouEquipe && !nomeOk()">
+        <ion-input label="Nome" labelPlacement="stacked" maxlength="160" [(ngModel)]="nome"></ion-input>
+      </ion-item>
+      <p class="erro-campo" *ngIf="tentouEquipe && !nomeOk()">Nome: 2 a 160 letras ou números.</p>
+      <ion-item lines="none" [class.ion-invalid]="tentouEquipe && !emailOk()">
+        <ion-input label="E-mail" labelPlacement="stacked" type="email" maxlength="180" [(ngModel)]="email"></ion-input>
+      </ion-item>
+      <p class="erro-campo" *ngIf="tentouEquipe && !emailOk()">E-mail válido, até 180 caracteres.</p>
+      <ion-item lines="none" [class.ion-invalid]="tentouEquipe && !senhaOk()">
+        <ion-input label="Senha" labelPlacement="stacked" type="password" maxlength="72" [(ngModel)]="senha"></ion-input>
+      </ion-item>
+      <p class="erro-campo" *ngIf="tentouEquipe && !senhaOk()">Senha: 6 a 72 caracteres.</p>
+      <ion-button expand="block" class="cta-thumb" [disabled]="convidando" (click)="convidar()">Adicionar usuário</ion-button>
+    </section>
+  </div>
+</ion-content>
+
+<ion-footer class="ion-no-border">
+  <ion-toolbar class="ion-padding">
+    <ion-button expand="block" fill="outline" color="dark" class="cta-thumb" (click)="sair()">Sair da conta</ion-button>
+  </ion-toolbar>
+</ion-footer>

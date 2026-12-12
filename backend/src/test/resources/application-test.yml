@@ -1,0 +1,42 @@
+app:
+  jwt:
+    secret: test-jwt-secret-with-32-bytes-min!!
+    expiration-hours: 24
+  cors:
+    origins: http://localhost:8100
+  upload:
+    dir: ${java.io.tmpdir}/oficina-facil-test-uploads
+
+whatsapp:
+  provider: mock
+  expor-codigo-dev: true
+  evolution:
+    base-url: ""
+    instance: oficina-facil
+    api-key: ""
+
+pagamento:
+  pix:
+    provider: mock
+  webhook:
+    token: test-webhook-token
+  asaas:
+    api-key: ""
+    base-url: https://sandbox.asaas.com/api
+  mercadopago:
+    access-token: ""
+  google-play:
+    package-name: br.com.oficinafacil
+    access-token: ""
+
+spring:
+  datasource:
+    url: jdbc:h2:mem:oficinafacil;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+  flyway:
+    enabled: false

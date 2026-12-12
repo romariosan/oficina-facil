@@ -1,0 +1,85 @@
+.cta-avancar {
+  width: 100%;
+  min-height: 52px;
+  border: 0;
+  border-radius: 14px;
+  background: #c2410c;
+  color: #fff;
+  font-weight: 700;
+  font-size: 16px;
+  margin-bottom: 8px;
+}
+
+.corrigir {
+  display: block;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--of-muted);
+  font-weight: 700;
+  min-height: 40px;
+  margin-bottom: 12px;
+}
+
+.cliente-acoes,
+.rodape-share,
+.item-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.3fr;
+  gap: 8px;
+}
+
+.item-grid {
+  grid-template-columns: 0.7fr 1.3fr;
+}
+
+.fotos {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  margin-bottom: 12px;
+}
+
+.fotos img {
+  width: 120px;
+  height: 90px;
+  object-fit: cover;
+  border-radius: 12px;
+  flex: 0 0 auto;
+}
+
+.item-edit {
+  margin-bottom: 8px;
+}
+
+.itens-pago {
+  background: #fff;
+  border-radius: 16px;
+  padding: 6px 16px;
+}
+
+.item-linha {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  font-size: 15px;
+  color: var(--of-ink);
+}
+
+.item-linha + .item-linha {
+  border-top: 1px solid var(--of-line);
+}
+
+.item-linha strong {
+  white-space: nowrap;
+}
+
+.remover {
+  border: 0;
+  background: transparent;
+  color: #b91c1c;
+  font-weight: 700;
+  min-height: 40px;
+  padding: 0 4px 12px;
+}
